@@ -1,78 +1,50 @@
 # [Getting Started](@id contribute_guide)
 
-A guide to making your first contribution to `DisjunctiveProgramming`.
+A guide to contributing to `DisjunctiveProgramming`.
 
 ## Overview
 
-`DisjunctiveProgramming` is actively developed, and contributions are welcome.
-They do not have to be code. Reporting a confusing error message, fixing a typo
-in the documentation, or adding a test for a case that is not covered are all
-useful.
-
-Please read the [Style Guide](@ref style_guide) before writing code, and open an
-issue to discuss anything substantial before you start. That saves you from
-building something in a direction the maintainers were not going to take.
+Contributions of any kind are welcome: bug reports, documentation fixes, tests,
+and code. Read the [Style Guide](@ref style_guide) first, and open an issue
+before starting anything substantial.
 
 ## Reporting an Issue
 
-Open an issue at the
-[repository](https://github.com/infiniteopt/DisjunctiveProgramming.jl/issues).
-
-A report is far easier to act on with a minimal example that reproduces the
-problem, the output you got, the output you expected, and the versions involved.
-`Pkg.status()` gives the last of these.
-
-If the problem is a reformulation producing a wrong answer, include the model
-and the method. Printing the reformulated model with `reformulate_model` and
-`print` usually shows where the encoding went wrong, and saves a round trip.
+Open an issue on [GitHub](https://github.com/infiniteopt/DisjunctiveProgramming.jl/issues)
+with a minimal example, the output you got and expected, and `Pkg.status()`.
+For a wrong answer, include the method and the output of `reformulate_model`
+followed by `print(model)`.
 
 ## Step by Step
 
-1. Fork the repository and clone your fork.
-2. Create a branch for your change.
-3. Develop the package in a local environment:
-
-   ```
-   julia --project -e 'using Pkg; Pkg.instantiate()'
-   ```
-
-4. Make your change, following the [Style Guide](@ref style_guide).
-5. Add tests covering it. A reformulation change needs the full set of
-   constraint types, not just the one that prompted the change.
-6. Run the test suite:
-
-   ```
-   julia --project -e 'using Pkg; Pkg.test()'
-   ```
-
-7. Build the documentation, which runs every example in the guide:
-
-   ```
-   julia --project=docs docs/make.jl
-   ```
-
-8. Push the branch and open a pull request against `master`.
-
-Continuous integration runs the tests and the documentation build on the pull
-request, so both must pass before a merge. Running them locally first is faster
-than waiting on the runner.
+1. Fork and clone the repository, then create a branch.
+2. Instantiate: `julia --project -e 'using Pkg; Pkg.instantiate()'`
+3. Make the change, following the [Style Guide](@ref style_guide).
+4. Add tests for every constraint type the change touches.
+5. Test: `julia --project -e 'using Pkg; Pkg.test()'`
+6. Build the docs: `julia --project=docs docs/make.jl`
+7. Open a pull request against `master`.
 
 ## Adding a Reformulation Method
 
-This is the most common substantial contribution, and it has its own page. See
-[Extensions](@ref extensions) for the hooks involved and a worked example.
+See [Extensions](@ref extensions). A new method needs:
 
-A new method should cover every supported constraint type, handle logical
-complements, carry a docstring listing its fields, appear in the
-`## Methods` block of `docs/src/manual/methods.md`, and get a section in
-[Solution Methods](@ref methods_guide) explaining when to reach for it.
+- support for every constraint type and for logical complements,
+- a docstring listing its fields,
+- an entry in `docs/src/manual/methods.md`,
+- a section in [Solution Methods](@ref methods_guide).
 
 ## Where to Look
 
-- `src/datatypes.jl` holds the core types, including every reformulation method.
-- `src/reformulate.jl` holds the dispatch chain and the extension hooks.
-- `src/bigm.jl` is the most complete reformulation to read as a reference, since
-  it covers every constraint type.
-- `src/indicator.jl` is the shortest, and the easiest starting point.
-- `ext/InfiniteDisjunctiveProgramming.jl` shows how the package supports a model
-  type it does not own.
+| File | Contents |
+|---|---|
+| `src/datatypes.jl` | core types and every method struct |
+| `src/reformulate.jl` | dispatch chain and extension hooks |
+| `src/bigm.jl` | most complete reference method |
+| `src/indicator.jl` | shortest method |
+| `src/hull.jl` | disaggregation, perspective, exact quadratic and conic hulls |
+| `src/basicsteps.jl` | basic steps |
+| `src/extension_api.jl` | stubs filled by package extensions |
+| `ext/InfiniteDisjunctiveProgramming.jl` | support for a model type the package does not own |
+| `ext/AbstractGPsDisjunctiveProgramming.jl` | the `GPSampler` MBM sampler |
+| `ext/MathOptAIDisjunctiveProgramming.jl` | decision trees as disjunctions |

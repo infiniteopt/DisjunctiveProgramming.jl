@@ -1,4 +1,4 @@
-using DisjunctiveProgramming
+using DisjunctiveProgramming, InfiniteOpt, MathOptAI, AbstractGPs
 using Documenter
 
 makedocs(
@@ -13,7 +13,8 @@ makedocs(
             "Logical Constraints" => "guide/logic.md",
             "Disjunctions" => "guide/constraints.md",
             "Solution Methods" => "guide/methods.md",
-        "Infinite GDP Models" => "guide/infinite.md"
+            "Infinite GDP Models" => "guide/infinite.md",
+            "Predictors" => "guide/predictors.md"
         ],
         "API Manual" => [
             "GDP Models" => "manual/model.md",
@@ -21,7 +22,8 @@ makedocs(
             "Logical Constraints" => "manual/logic.md",
             "Disjunctions" => "manual/constraints.md",
             "Solution Methods" => "manual/methods.md",
-        "Infinite GDP Models" => "manual/infinite.md"
+            "Infinite GDP Models" => "manual/infinite.md",
+            "Predictors" => "manual/predictors.md"
         ],
         "Development" => [
             "Getting Started" => "develop/start_guide.md",
@@ -29,7 +31,7 @@ makedocs(
             "Style Guide" => "develop/style.md"
         ]
     ],
-    checkdocs = :none,
+    checkdocs = :exports,
     format = Documenter.HTML(
         prettyurls = get(ENV, "CI", nothing) == "true",
         collapselevel = 1

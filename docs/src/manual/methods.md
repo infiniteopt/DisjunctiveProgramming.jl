@@ -41,7 +41,9 @@ GDPSubmodel
 copy_and_reformulate
 copy_model_with_constraints
 prepare_max_M_objective
-raw_M
+compute_M
+sample_M_values
+evaluate_at_zero
 disaggregate_expression
 relax_logical_vars
 unrelax_logical_vars

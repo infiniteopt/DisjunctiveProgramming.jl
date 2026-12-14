@@ -12,7 +12,7 @@ gdp_data
 ## Model Data
 ```@docs
 GDPData
-ConstraintData
+DisjunctiveProgramming.ConstraintData
 ```
 
 ## Model Copying

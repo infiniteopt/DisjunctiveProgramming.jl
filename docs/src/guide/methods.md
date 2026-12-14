@@ -5,22 +5,16 @@ DocTestFilters = [r"≤|<=", r"≥|>=", r" == | = ", r" ∈ | in ",
 
 # [Solution Methods](@id methods_guide)
 
-A guide for the reformulations that turn a GDP model into a mixed-integer
-program. See the respective [technical manual](@ref methods_manual) for more
-details.
+A guide for the reformulation methods. See the respective
+[technical manual](@ref methods_manual) for more details.
 
 ## Overview
 
-We do not solve a `GDPModel` directly. Before a solver sees it, the disjunctions
-and logical constraints are replaced by algebraic constraints on binary
-variables, producing an ordinary mixed-integer program. We choose the method
-that performs this replacement, and the choice matters. Different reformulations
-of the same model agree on the integer solutions but differ sharply in the
-strength of their continuous relaxation, and therefore in how long a
-branch-and-bound solver takes.
+`optimize!` replaces disjunctions and logical constraints with constraints on
+binary variables before solving. The `gdp_method` keyword selects how. Methods
+agree on integer solutions but differ in relaxation strength and size.
 
-Let's define a small model that we can reuse for every method. It chooses
-between two production processes to meet a demand at least cost:
+This model is reused for every method below:
 
 ```jldoctest gdp_methods; setup = :(using DisjunctiveProgramming, HiGHS)
 julia> model = GDPModel(HiGHS.Optimizer);
@@ -46,64 +40,38 @@ julia> @disjunction(model, Y);
 julia> @constraint(model, production >= 10);
 
 julia> @objective(model, Min, cost);
-```
 
-We pass the method through the `gdp_method` keyword of `optimize!`:
-
-```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = BigM())
 
 julia> objective_value(model)
 22.0
 ```
 
-Passing a different method to the same model discards the previous
-reformulation and applies the new one, so we reuse this model for every example
-below and compare each method on identical input.
-
-We have seven methods available.
-
-| Method | Extra solver needed | Relaxation strength | Program size |
+| Method | Needs a subsolver | Relaxation | Size |
 |---|---|---|---|
 | [`BigM`](@ref) | no | weakest | smallest |
 | [`MBM`](@ref) | yes | tighter than `BigM` | same as `BigM` |
 | [`PSplit`](@ref) | no | between `BigM` and `Hull` | tunable |
-| [`Hull`](@ref) | no | tightest of the algebraic methods | largest |
-| [`CuttingPlanes`](@ref) | yes | strengthens a base method | grows with iterations |
-| [`Indicator`](@ref) | no, but solver must support it | solver-dependent | smallest |
-| [`Direct`](@ref) | no, but solver must support `DisjunctionSet` | set by the solver | disjunctions passed through |
+| [`Hull`](@ref) | no | tightest algebraic | largest |
+| [`CuttingPlanes`](@ref) | yes | strengthens a base method | grows per iteration |
+| [`Indicator`](@ref) | no (solver must support indicators) | solver-dependent | smallest |
+| [`Direct`](@ref) | no (solver must support `DisjunctionSet`) | solver-dependent | unchanged |
 
-Every one of them applies to a model built over a continuous domain as well,
-where [`MBM`](@ref) and [`CuttingPlanes`](@ref) additionally adapt to the
-supports. See [Infinite GDP Models](@ref infinite_guide).
+All methods also apply to [infinite models](@ref infinite_guide).
 
 !!! tip
-    Start with `BigM` while building a model. It is the cheapest to construct
-    and the easiest to read when printed. Move to `Hull` or `MBM` once the model
-    is correct and solve time becomes the constraint.
+    Use `BigM` while building a model. Switch to `Hull` or `MBM` once it is
+    correct.
 
 ## Big-M
 
-The big-M reformulation relaxes each disjunct constraint by an amount large
-enough to make it vacuous when its disjunct is not selected. For a constraint
-``r(x) \leq 0`` governed by indicator ``Y`` with binary ``y``, we get
-``r(x) \leq M(1 - y)``.
-
-The method takes the value of ``M`` and a flag controlling whether we derive
-tighter values from the variable bounds:
+``r(x) \leq 0`` becomes ``r(x) \leq M(1 - y)``. Arguments are the value of
+``M`` (default `1e9`) and whether to tighten it from variable bounds (default
+`true`):
 
 ```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = BigM(1e4))
 
-julia> objective_value(model)
-22.0
-```
-
-By default the method tightens the supplied value using the bounds of the
-variables appearing in each constraint. We can disable tightening, which is
-occasionally useful for reproducing a specific formulation:
-
-```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = BigM(1e4, false))
 
 julia> objective_value(model)
@@ -111,65 +79,39 @@ julia> objective_value(model)
 ```
 
 !!! warning
-    A big-M value that is too small silently removes valid solutions, and one
-    that is far too large gives a relaxation so weak that branch and bound makes
-    little progress. Bound every variable that appears in a disjunct constraint
-    so that tightening has something to work with.
+    Too small an ``M`` cuts off valid solutions. Bound every variable in a
+    disjunct constraint so tightening works.
+
+[Conic disjunct constraints](@ref constraints_guide) are shifted along an
+interior direction of the cone.
 
 ## Multiple Big-M
 
-Big-M applies one value per constraint. Multiple big-M computes a separate value
-for each constraint-disjunct pair, by maximizing the constraint's left-hand side
-over the region defined by the *other* disjunct. The values we get are no weaker
-than a single big-M and usually a good deal tighter, at the cost of solving one
-small optimization problem per pair.
-
-Since we have to solve those subproblems, the method requires an optimizer:
+Computes one ``M`` per constraint-disjunct pair by maximizing the constraint over
+each other disjunct. Requires an optimizer for those subproblems. The second
+argument is the fallback ``M``:
 
 ```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = MBM(HiGHS.Optimizer))
 
-julia> objective_value(model)
-22.0
-```
-
-A fallback value is used for any pair whose subproblem does not yield a finite
-bound, and we set it as the second argument:
-
-```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = MBM(HiGHS.Optimizer, 1e6))
 
 julia> objective_value(model)
 22.0
 ```
 
-The resulting program has the same number of variables and constraints as the
-big-M program. The improvement is entirely in the coefficients, which makes this
-an inexpensive substitution wherever we would otherwise use big-M.
+The `sampler` keyword only affects infinite models. See
+[MBM on Infinite Models](@ref infinite_mbm).
 
 ## Convex Hull
 
-The hull reformulation disaggregates every variable appearing in a disjunction
-into one copy per disjunct, links the copies to the original by a summation
-constraint, and scales each disjunct's constraints by its binary variable. For
-disjuncts described by convex constraints, the continuous relaxation we get is
-the convex hull of the disjunction, which is the tightest relaxation available.
-For nonconvex disjuncts we get the hull of the convexified disjuncts, which is
-still far tighter than big-M but no longer exact.
-
-```jldoctest gdp_methods
-julia> optimize!(model, gdp_method = Hull())
-
-julia> objective_value(model)
-22.0
-```
-
-The price is size. Let's compare the two programs directly:
+Disaggregates each variable into one copy per disjunct. For convex disjuncts
+the relaxation is the convex hull of the disjunction:
 
 ```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = BigM());
 
-julia> big_m_size = num_variables(model)
+julia> num_variables(model)
 4
 
 julia> optimize!(model, gdp_method = Hull());
@@ -178,9 +120,9 @@ julia> num_variables(model)
 8
 ```
 
-Nonlinear disjunct constraints need a perspective function, which is singular
-when the binary variable is zero. The method's parameter is the epsilon we use
-to regularize it:
+Nonlinear constraints use the ε-perspective function of
+[Furman et al. (2020)](https://link.springer.com/article/10.1007/s10589-020-00176-0).
+The argument is ε (default `1e-6`):
 
 ```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = Hull(1e-8))
@@ -189,32 +131,43 @@ julia> objective_value(model)
 22.0
 ```
 
-!!! note
-    A smaller epsilon gives a more faithful perspective reformulation but a
-    worse-conditioned problem. The default of `1e-6` is a reasonable compromise
-    for most models, and only needs revisiting when a nonlinear solver reports
-    numerical trouble.
+Conic constraints get an exact hull. Quadratic constraints can use an exact
+hull ([Gusev & Bernal Neira, 2025](https://arxiv.org/abs/2508.16093)) through
+the `quadratic` keyword:
+
+| `quadratic` | Reformulation |
+|---|---|
+| `:epsilon` | ε-perspective (default) |
+| `:exact` | `:cehr` for convex constraints, `:gehr` otherwise |
+| `:gehr` | General Exact Hull Reformulation |
+| `:cehr` | Conic Exact Hull Reformulation (convex only) |
+| `:cehr_conic` | CEHR written as a rotated second-order cone |
+
+```jldoctest gdp_quad_hull; setup = :(using DisjunctiveProgramming)
+julia> model = GDPModel();
+
+julia> @variable(model, -5 <= x[1:2] <= 5);
+
+julia> @variable(model, Y[1:2], Logical);
+
+julia> @constraint(model, x[1]^2 + x[2]^2 <= 4, Disjunct(Y[1]));
+
+julia> @constraint(model, (x[1] - 3)^2 + x[2]^2 <= 1, Disjunct(Y[2]));
+
+julia> @disjunction(model, Y);
+
+julia> reformulate_model(model, Hull(quadratic = :exact))
+
+julia> num_variables(model)
+10
+```
 
 ## P-Split
 
-P-split sits between big-M and hull. Rather than disaggregating every variable,
-it partitions the variables into groups and disaggregates at the level of
-groups. The number of groups is our dial between formulation strength and
-formulation size: more groups give a stronger relaxation and a larger program.
-
-We know both ends of that dial. A single group gives a formulation whose
-continuous relaxation admits the same set of feasible original variables as
-big-M. Splitting on every variable gives the convex hull of the disjunction,
-provided the disjunct constraints are affine and every variable is bounded.
-
-!!! note
-    The hull guarantee at the finest partition holds for affine disjunct
-    constraints over a bounded box. When a disjunct contains nonlinear
-    constraints, no P-split formulation is guaranteed to recover the true convex
-    hull of the disjunction, though finer partitions still tighten the
-    relaxation.
-
-We can give the partition explicitly as a vector of variable vectors:
+Disaggregates groups of variables instead of every variable
+([Kronqvist et al., 2022](https://arxiv.org/abs/2202.05198)). One group matches
+big-M, and one group per variable gives the hull for affine constraints over a
+bounded box. Pass a partition:
 
 ```jldoctest gdp_methods
 julia> partition = [[model[:production]], [model[:cost]]];
@@ -222,13 +175,10 @@ julia> partition = [[model[:production]], [model[:cost]]];
 julia> optimize!(model, gdp_method = PSplit(partition))
 
 julia> objective_value(model)
-22.0
+21.999999999999915
 ```
 
-Alternatively we give a number of groups and let the variables be divided among
-them automatically. Note that this form inspects the model at the moment we
-construct the method, so we build a fresh model here rather than reusing one
-that already carries the variables an earlier reformulation added:
+or a number of groups and the model to split automatically:
 
 ```jldoctest gdp_methods
 julia> auto = GDPModel(HiGHS.Optimizer);
@@ -262,62 +212,38 @@ julia> objective_value(auto)
 ```
 
 !!! warning
-    `PSplit(n, model)` partitions every variable the model currently holds. If
-    the model has already been reformulated, that includes the auxiliary
-    variables the previous reformulation created, and the partition will not be
-    the one we intended. Construct it from a model that still holds only our own
-    variables, or pass an explicit partition.
+    `PSplit(n, model)` partitions every variable currently in the model.
+    Build it before any reformulation adds auxiliary variables.
+
+!!! note
+    Constraints must be additively separable across the partition.
 
 ## Cutting Planes
 
-The cutting planes method does not produce a formulation on its own. It solves a
-sequence of separation problems, each of which yields a cut that tightens the
-relaxation, and then applies a final reformulation to the strengthened model.
-The cuts are valid for the hull, so we approach hull strength while keeping a
-program closer to big-M in size.
-
-We need an optimizer for the separation problems:
-
-!!! note
-    The cutting planes examples below are shown rather than executed by the
-    documentation build. The method copies the model internally, which currently
-    emits a `JuMP` warning about an unsupported container copy, and that warning
-    carries a machine-specific path that cannot be checked reproducibly.
+Adds cuts from separation problems against the hull relaxation, then applies a
+final reformulation ([Trespalacios & Grossmann, 2016](https://doi.org/10.1287/ijoc.2015.0669)).
+Requires an optimizer for the separation problems:
 
 ```julia-repl
 julia> optimize!(model, gdp_method = CuttingPlanes(HiGHS.Optimizer))
 
-julia> objective_value(model)
-22.0
-```
-
-We can adjust the number of separation rounds, the tolerance below which a cut
-is considered unhelpful, the reformulation applied at the end, and the big-M
-value of the relaxed big-M model the loop cuts against:
-
-```julia-repl
 julia> method = CuttingPlanes(HiGHS.Optimizer; max_iter = 10,
                               seperation_tolerance = 1e-8,
                               final_reform_method = BigM(), M_value = 1e5);
 
 julia> optimize!(model, gdp_method = method)
-
-julia> objective_value(model)
-22.0
 ```
 
-!!! note
-    Each round adds constraints permanently to the model, so a large `max_iter`
-    trades a tighter relaxation for a larger program and a longer setup time.
-    The default of three rounds captures most of the available tightening on
-    typical models.
+| Keyword | Default | Meaning |
+|---|---|---|
+| `max_iter` | `3` | separation rounds |
+| `seperation_tolerance` | `1e-6` | minimum violation to add a cut |
+| `final_reform_method` | `BigM()` | reformulation applied after the cuts |
+| `M_value` | `1e9` | big-M of the relaxed model being cut |
 
 ## Indicator Constraints
 
-Rather than encoding the disjunction algebraically, this method passes it to the
-solver as indicator constraints and leaves the solver to handle the implication
-internally. Modern mixed-integer solvers implement these natively and can often
-propagate them more effectively than any big-M encoding.
+Passes each disjunct constraint to the solver as an indicator constraint:
 
 ```jldoctest gdp_methods
 julia> optimize!(model, gdp_method = Indicator())
@@ -327,22 +253,13 @@ julia> objective_value(model)
 ```
 
 !!! warning
-    Indicator constraints are supported only for linear disjunct constraints,
-    and only by solvers that implement them. A solver without support rejects
-    the model rather than falling back to another encoding.
+    Only for solvers that support indicator constraints.
 
 ## Direct Lowering
 
-Every method above encodes the disjunction in algebra that an ordinary
-mixed-integer solver understands. [`Direct`](@ref) does not encode it at all.
-Each disjunction becomes a single vector constraint in a
-[`DisjunctionSet`](@ref), so the disjunctive structure reaches the solver
-intact and the solver decides what to do with it, whether that is a
-reformulation of its own or an algorithm that works on the disjunctions
-directly, such as logic-based outer approximation.
-
-The model therefore needs an optimizer that supports the set, such as the one
-provided by
+[`Direct`](@ref) does not reformulate. Each disjunction becomes one vector
+constraint in a [`DisjunctionSet`](@ref) for a solver that handles
+disjunctions itself, such as
 [DisjunctiveAlgorithms.jl](https://github.com/infiniteopt/DisjunctiveAlgorithms.jl):
 
 ```julia-repl
@@ -354,9 +271,7 @@ julia> solver_model = GDPModel(() -> DisjunctiveAlgorithms.Optimizer(
 julia> optimize!(solver_model, gdp_method = Direct())
 ```
 
-To see what the method produces we can reformulate a model that has no
-optimizer attached, which leaves the lowered constraint in the model for us to
-read:
+Without an optimizer, the lowered constraint stays in the model:
 
 ```jldoctest gdp_direct; setup = :(using DisjunctiveProgramming)
 julia> direct = GDPModel();
@@ -395,9 +310,8 @@ julia> con.func
  -production + cost
 ```
 
-The function stacks the disjunction's activation expression, one indicator per
-disjunct, and then the constraint rows of each disjunct in order. The set knows
-where each piece sits:
+The function stacks the activation (`1` at the top level, the parent
+indicator when nested), one indicator per disjunct, then each disjunct's rows:
 
 ```jldoctest gdp_direct
 julia> num_disjuncts(con.set)
@@ -410,27 +324,10 @@ julia> row_indices(con.set, 1), row_indices(con.set, 2)
 (4:5, 6:7)
 ```
 
-A top-level disjunction has the constant activation `1`, so exactly one of its
-disjuncts is selected. A nested disjunction instead carries the indicator of its
-parent disjunct as the activation, so it selects one of its own disjuncts while
-the parent is selected and is vacuous otherwise.
-
 !!! note
-    `Direct` requires every disjunction to select exactly one disjunct, and a
-    nested disjunction must have been created with `exactly1 = true`.
+    `Direct` requires `exactly1 = true` on every disjunction.
 
 ## Reformulating Without Solving
 
-[`reformulate_model`](@ref) applies a method and stops, which is how we inspect
-or export the mixed-integer program a method produces:
-
-```jldoctest gdp_methods
-julia> reformulate_model(model, BigM())
-
-julia> num_variables(model)
-12
-```
-
-Once reformulated, the model is an ordinary JuMP model and every JuMP facility
-applies to it, including `write_to_file` for exporting and `print` for reading
-the formulation directly.
+[`reformulate_model`](@ref) applies a method without solving. The result is an
+ordinary JuMP model, so `print` and `write_to_file` work on it.

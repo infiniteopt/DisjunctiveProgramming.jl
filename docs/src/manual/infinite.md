@@ -12,3 +12,10 @@ InfiniteGDPModel
 ```@docs
 InfiniteLogical
 ```
+
+## MBM Samplers
+```@docs
+AbstractMBMSampler
+ExhaustiveSampler
+GPSampler
+```

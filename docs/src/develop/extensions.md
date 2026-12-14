@@ -5,29 +5,18 @@ DocTestFilters = [r"≤|<=", r"≥|>=", r" == | = ", r" ∈ | in ",
 
 # [Extensions](@id extensions)
 
-A guide for extending `DisjunctiveProgramming` with new reformulation methods
-and new model types.
+A guide for extending `DisjunctiveProgramming` with new reformulation methods,
+model types, and solvers.
 
 ## Overview
 
-The package separates the modeling layer from the encoding, and that separation
-is the extension point. A `GDPModel` stores disjunctions as disjunctive
-structure. A *reformulation method* is a type that says how that structure
-becomes algebra. Adding one means defining a type and telling the package how to
-rewrite a single disjunct constraint.
-
-Everything else is handled for us. The package walks the disjunctions, resolves
-nesting, converts logical constraints to conjunctive normal form, creates the
-binary variable for each logical variable, and records the mappings that let a
-solved model be queried in terms of the original logical variables. Our method
-only needs to answer one question: given a constraint and the binary variable
-that governs it, what constraints should replace it?
+A reformulation method is a type plus a rule for rewriting one disjunct
+constraint. The package handles the rest: walking disjunctions, nesting,
+logical constraints, binary variables, and result mappings.
 
 ## Adding a Reformulation Method
 
-A method is any subtype of [`AbstractReformulationMethod`](@ref). Fields hold
-whatever parameters the method needs. Let's write a deliberately simple big-M
-that applies a fixed value with no tightening:
+Subtype [`AbstractReformulationMethod`](@ref). This big-M uses a fixed value:
 
 ```jldoctest extend; setup = :(using DisjunctiveProgramming, HiGHS)
 julia> struct SimpleBigM <: DisjunctiveProgramming.AbstractReformulationMethod
@@ -35,10 +24,9 @@ julia> struct SimpleBigM <: DisjunctiveProgramming.AbstractReformulationMethod
        end
 ```
 
-Now we extend [`reformulate_disjunct_constraint`](@ref), which receives the
-model, the constraint being reformulated, the binary variable governing it, and
-our method. It returns a vector of replacement constraints. We dispatch on the
-constraint's set to handle each sense:
+Extend [`reformulate_disjunct_constraint`](@ref). It receives the model, the
+constraint, its binary variable, and the method, and returns the replacement
+constraints:
 
 ```jldoctest extend
 julia> function DisjunctiveProgramming.reformulate_disjunct_constraint(
@@ -62,8 +50,7 @@ julia> function DisjunctiveProgramming.reformulate_disjunct_constraint(
        end
 ```
 
-That is the whole method. We can now pass it to `optimize!` like any built-in
-one:
+Then use it like any built-in method:
 
 ```jldoctest extend
 julia> model = GDPModel(HiGHS.Optimizer);
@@ -89,37 +76,24 @@ julia> objective_value(model)
 ```
 
 !!! note
-    A complete method should cover every constraint form the package supports:
-    `MOI.LessThan`, `MOI.GreaterThan`, `MOI.EqualTo`, and `MOI.Interval` for
-    scalar constraints, along with `MOI.Nonpositives`, `MOI.Nonnegatives`, and
-    `MOI.Zeros` for vector constraints. Our example covers two of them, so it
-    errors on anything else. See `src/bigm.jl` for a method that covers them all.
-
-The binary argument arrives as a `JuMP.GenericAffExpr` rather than a variable
-reference when the governing logical variable is a logical complement. A method
-that supports complements needs a second set of methods dispatching on that
-type, as `src/bigm.jl` and `src/indicator.jl` both do.
+    Cover `MOI.LessThan`, `MOI.GreaterThan`, `MOI.EqualTo`, `MOI.Interval`,
+    `MOI.Nonpositives`, `MOI.Nonnegatives`, and `MOI.Zeros`. For logical
+    complements, the binary argument is a `JuMP.GenericAffExpr`. See
+    `src/bigm.jl`.
 
 ## Requiring Exclusivity
 
-Some reformulations are only valid when exactly one disjunct is selected. We
-declare that by extending [`requires_exactly1`](@ref), which defaults to
-`false`:
+Extend [`requires_exactly1`](@ref) (default `false`) if the method needs
+exactly one disjunct selected:
 
 ```jldoctest extend
 julia> DisjunctiveProgramming.requires_exactly1(::SimpleBigM) = true
 ```
 
-The package then checks each disjunction before reformulating and raises an
-informative error if a disjunction was built with `exactly1 = false` and its
-indicators are not logical complements. [`Hull`](@ref) sets this to `true`.
-
 ## Requiring Variable Bounds
 
-A method that needs bounds on the variables appearing in a disjunction declares
-that by extending [`requires_variable_bound_info`](@ref) and supplying
-[`set_variable_bound_info`](@ref). The package then collects the bounds before
-reformulating, and our method reads them back with
+Extend [`requires_variable_bound_info`](@ref) and
+[`set_variable_bound_info`](@ref), then read bounds with
 [`variable_bound_info`](@ref):
 
 ```julia
@@ -132,67 +106,52 @@ function DisjunctiveProgramming.set_variable_bound_info(vref, ::MyMethod)
 end
 ```
 
-`set_variable_bound_info` returns a `(lower, upper)` tuple per variable. This is
-the hook that lets a method compute tighter coefficients than the user supplied.
-[`BigM`](@ref) requires bounds only when its `tighten` flag is set, which it
-expresses by returning the flag itself rather than a constant.
-
 ## Reformulating a Whole Disjunction
 
-Rewriting one constraint at a time is not always enough. [`Hull`](@ref) has to
-disaggregate variables across the whole disjunction before it can touch any
-individual constraint. A method in that situation extends
-[`reformulate_disjunction`](@ref) instead, which receives the entire
-[`Disjunction`](@ref) and returns all of its replacement constraints.
-
-The default implementation walks the disjuncts and calls
-`reformulate_disjunct_constraint` on each constraint, so overriding it means
-taking responsibility for that walk, including nested disjunctions.
-
-!!! tip
-    Prefer extending `reformulate_disjunct_constraint`. Reach for
-    `reformulate_disjunction` only when the method genuinely needs to see the
-    whole disjunction at once, since the per-constraint hook composes with
-    nesting and vector constraints for free.
+A method that needs the whole disjunction at once, as [`Hull`](@ref) does for
+disaggregation, extends [`reformulate_disjunction`](@ref) instead. It then also
+handles the walk over disjuncts and nesting.
 
 ## Supporting New Model Types
 
-The reformulation functions dispatch on `JuMP.AbstractModel` rather than
-`JuMP.Model`, so a package providing its own model type can support GDP modeling
-by extending the same hooks. The InfiniteOpt extension in
-`ext/InfiniteDisjunctiveProgramming.jl` is the worked example in this
-repository, and what it provides to users is described in
-[Infinite GDP Models](@ref infinite_guide).
+Reformulation dispatches on `JuMP.AbstractModel`, so a new model type extends
+the same functions. `ext/InfiniteDisjunctiveProgramming.jl` is the reference.
 
-Two principles keep such an extension small.
+- Overload existing functions. Do not add parallel ones.
+- If behavior must differ per model type, add a dispatch point in the base
+  package.
 
-Overload the functions that already exist rather than building parallel
-infrastructure. If the base package has a function that does the job for
-`JuMP.Model`, extend that function for the new model type instead of writing a
-differently named one.
+Extension points by feature:
 
-Where behaviour genuinely has to differ per model type, add the dispatch point
-in the base package rather than special-casing the extension inside it. The base
-code should not know which extensions exist.
+| Feature | Functions |
+|---|---|
+| [`MBM`](@ref) | [`copy_model_with_constraints`](@ref), [`prepare_max_M_objective`](@ref), [`compute_M`](@ref) |
+| [`CuttingPlanes`](@ref) | [`copy_and_reformulate`](@ref), [`GDPSubmodel`](@ref) |
+| [`Hull`](@ref) on nonlinear constraints | [`evaluate_at_zero`](@ref) |
+| [`apply_basic_step`](@ref) | [`product_indicator_variable`](@ref) |
+
+[`evaluate_at_zero`](@ref) gives ``f(0)`` for the hull perspective. Add a
+method for a new variable reference type. It may return an expression in
+non-decision quantities, such as infinite parameters.
+
+[`product_indicator_variable`](@ref) builds the indicator of each product
+disjunct. The InfiniteOpt extension makes it infinite over its parents'
+parameters.
+
+## MBM Samplers
+
+On infinite models, [`MBM`](@ref) calls [`sample_M_values`](@ref) on its
+`sampler`. A new sampler subtypes [`AbstractMBMSampler`](@ref) and implements
+`sample_M_values`, calling [`compute_M`](@ref) for each support it solves.
+`ext/AbstractGPsDisjunctiveProgramming.jl` is the reference.
 
 ## Consuming Disjunctions in a Solver
 
-A solver that implements its own disjunctive algorithm does not want a
-reformulation at all. It wants the disjunctions. [`Direct`](@ref) is the method
-that hands them over: every disjunction is lowered to one vector constraint in a
-[`DisjunctionSet`](@ref), which is an ordinary `MOI.AbstractVectorSet` and so
-travels through MOI like any other set.
-
-The constraint function is a flat vector,
-`[p, z_1, ..., z_k, rows of disjunct 1, ..., rows of disjunct k]`, holding the
-activation expression `p`, one indicator expression per disjunct, and the rows
-of each disjunct in order. A point is in the set when the indicators sum to the
-activation and every disjunct whose indicator is one has its rows in their
-scalar sets. The set carries the scalar set of every row, so it describes the
-whole disjunction on its own.
-
-Rather than recomputing offsets, a solver locates the pieces with
-[`num_disjuncts`](@ref), [`activation_index`](@ref),
+[`Direct`](@ref) lowers each disjunction to one constraint in a
+[`DisjunctionSet`](@ref), an `MOI.AbstractVectorSet`. The function is
+`[p, z_1, ..., z_k, rows of disjunct 1, ..., rows of disjunct k]`: activation,
+indicators, then rows. The set stores each row's scalar set. Locate the pieces
+with [`num_disjuncts`](@ref), [`activation_index`](@ref),
 [`indicator_indices`](@ref), and [`row_indices`](@ref):
 
 ```julia
@@ -207,21 +166,13 @@ function handle(func, set::DisjunctionSet)
 end
 ```
 
-A top-level disjunction has the constant activation `1`. A nested disjunction is
-lowered to its own constraint whose activation is the indicator expression of
-the parent disjunct, so nesting never appears inside the set itself.
-[`SupportedInnerSet`](@ref) is the union of scalar sets a row may carry, which a
-solver can use to declare or check what it supports.
-
-This is the whole interface between the two packages:
-`DisjunctiveProgramming` owns the set and the lowering,
-and the solver package,
+A nested disjunction is its own constraint whose activation is the parent
+indicator. [`SupportedInnerSet`](@ref) is the union of allowed row sets.
+`DisjunctiveProgramming` owns the set and lowering.
 [DisjunctiveAlgorithms.jl](https://github.com/infiniteopt/DisjunctiveAlgorithms.jl)
-being the one written against it, owns the algorithms that consume it.
+owns the algorithms.
 
 ## Reformulation Tags
 
-An extension that needs its own behaviour on the binary variables created during
-reformulation can attach a tag to logical variables, which is forwarded to
-`@variable` when each binary is built. See
-[Reformulation Tags](@ref reformulation_tags) in the user guide for the syntax.
+To customize the binary variables built during reformulation, tag the logical
+variables. See [Reformulation Tags](@ref reformulation_tags).

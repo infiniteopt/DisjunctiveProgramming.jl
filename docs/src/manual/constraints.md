@@ -13,6 +13,13 @@ build_constraint
 add_constraint
 ```
 
+## Basic Steps
+```@docs
+apply_basic_step
+product_parents
+product_indicator_variable
+```
+
 ## Data Types
 ```@docs
 DisjunctionRef
