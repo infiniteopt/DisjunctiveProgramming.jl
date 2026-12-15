@@ -1,6 +1,6 @@
 ```@meta
 DocTestFilters = [r"≤|<=", r"≥|>=", r" == | = ", r" ∈ | in ",
-                  r"MathOptInterface|MOI"]
+                  r"MathOptInterface|MOI", r"-->|⟹", r" or | ⋁ "]
 ```
 
 # [Predictors](@id predictors_guide)
@@ -58,5 +58,5 @@ MathOptAIDisjunctiveProgramming._Disjunctive{BinaryDecisionTree{Float64, Int64}}
   ├ moai_Disjunctive[1] = -1, if moai_Disjunctive_Z[1] = True
   ├ x[1] ≥ 0, if moai_Disjunctive_Z[2] = True
   ├ moai_Disjunctive[1] = 1, if moai_Disjunctive_Z[2] = True
-  └ [moai_Disjunctive_Z[1] --> {x[1] ≤ -1.0e-6; moai_Disjunctive[1] = -1}] or [moai_Disjunctive_Z[2] --> {x[1] ≥ 0; moai_Disjunctive[1] = 1}]
+  └ [moai_Disjunctive_Z[1] ⟹ {x[1] ≤ -1.0e-6; moai_Disjunctive[1] = -1}] ⋁ [moai_Disjunctive_Z[2] ⟹ {x[1] ≥ 0; moai_Disjunctive[1] = 1}]
 ```

@@ -1,6 +1,6 @@
 ```@meta
 DocTestFilters = [r"≤|<=", r"≥|>=", r" == | = ", r" ∈ | in ",
-                  r"MathOptInterface|MOI"]
+                  r"MathOptInterface|MOI", r"-->|⟹", r" or | ⋁ "]
 ```
 
 # [Disjunctions](@id constraints_guide)
@@ -45,7 +45,7 @@ name:
 julia> @disjunction(model, choice, Y);
 
 julia> model[:choice]
-choice : [Y[1] --> {x[1] + x[2] <= 8; x[1] <= 6; x[2] <= 6}] or [Y[2] --> {x[1] + 3 x[2] <= 12}]
+choice : [Y[1] ⟹ {x[1] + x[2] ≤ 8; x[1] ≤ 6; x[2] ≤ 6}] ⋁ [Y[2] ⟹ {x[1] + 3 x[2] ≤ 12}]
 ```
 
 The function form [`disjunction`](@ref) avoids the macro, and
@@ -233,7 +233,7 @@ julia> d2 = disjunction(model, Z);
 julia> @objective(model, Max, x);
 
 julia> product = apply_basic_step(model, [d1, d2], name = "W")
-W : [W[1,1] --> {x <= 1; x <= 1}] or [W[2,1] --> {x in [2, 3]; x <= 1}] or [W[1,2] --> {x <= 1; x in [4, 5]}] or [W[2,2] --> {x in [2, 3]; x in [4, 5]}]
+W : [W[1,1] ⟹ {x ≤ 1; x ≤ 1}] ⋁ [W[2,1] ⟹ {x ∈ [2, 3]; x ≤ 1}] ⋁ [W[1,2] ⟹ {x ≤ 1; x ∈ [4, 5]}] ⋁ [W[2,2] ⟹ {x ∈ [2, 3]; x ∈ [4, 5]}]
 ```
 
 The original logical variables are kept and linked to the new indicators.
