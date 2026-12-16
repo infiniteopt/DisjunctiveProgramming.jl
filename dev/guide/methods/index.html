@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Solution Methods · DisjunctiveProgramming.jl</title><meta name="title" content="Solution Methods · DisjunctiveProgramming.jl"/><meta property="og:title" content="Solution Methods · DisjunctiveProgramming.jl"/><meta property="twitter:title" content="Solution Methods · DisjunctiveProgramming.jl"/><meta name="description" content="Documentation for DisjunctiveProgramming.jl."/><meta property="og:description" content="Documentation for DisjunctiveProgramming.jl."/><meta property="twitter:description" content="Documentation for DisjunctiveProgramming.jl."/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../../"><img src="../../assets/logo.png" alt="DisjunctiveProgramming.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../../">DisjunctiveProgramming.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../tutorials/quick_start/">Quick Start</a></li><li><input class="collapse-toggle" id="menuitem-3" type="checkbox" checked/><label class="tocitem" for="menuitem-3"><span class="docs-label">User Guide</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../model/">GDP Models</a></li><li><a class="tocitem" href="../variables/">Logical Variables</a></li><li><a class="tocitem" href="../logic/">Logical Constraints</a></li><li><a class="tocitem" href="../constraints/">Disjunctions</a></li><li class="is-active"><a class="tocitem" href>Solution Methods</a><ul class="internal"><li><a class="tocitem" href="#Overview"><span>Overview</span></a></li><li><a class="tocitem" href="#Big-M"><span>Big-M</span></a></li><li><a class="tocitem" href="#Multiple-Big-M"><span>Multiple Big-M</span></a></li><li><a class="tocitem" href="#Convex-Hull"><span>Convex Hull</span></a></li><li><a class="tocitem" href="#P-Split"><span>P-Split</span></a></li><li><a class="tocitem" href="#Cutting-Planes"><span>Cutting Planes</span></a></li><li><a class="tocitem" href="#Indicator-Constraints"><span>Indicator Constraints</span></a></li><li><a class="tocitem" href="#Direct-Lowering"><span>Direct Lowering</span></a></li><li><a class="tocitem" href="#Reformulating-Without-Solving"><span>Reformulating Without Solving</span></a></li></ul></li><li><a class="tocitem" href="../infinite/">Infinite GDP Models</a></li><li><a class="tocitem" href="../predictors/">Predictors</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-4" type="checkbox"/><label class="tocitem" for="menuitem-4"><span class="docs-label">API Manual</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../manual/model/">GDP Models</a></li><li><a class="tocitem" href="../../manual/variables/">Logical Variables</a></li><li><a class="tocitem" href="../../manual/logic/">Logical Constraints</a></li><li><a class="tocitem" href="../../manual/constraints/">Disjunctions</a></li><li><a class="tocitem" href="../../manual/methods/">Solution Methods</a></li><li><a class="tocitem" href="../../manual/infinite/">Infinite GDP Models</a></li><li><a class="tocitem" href="../../manual/predictors/">Predictors</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5" type="checkbox"/><label class="tocitem" for="menuitem-5"><span class="docs-label">Development</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../develop/start_guide/">Getting Started</a></li><li><a class="tocitem" href="../../develop/extensions/">Extensions</a></li><li><a class="tocitem" href="../../develop/style/">Style Guide</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">User Guide</a></li><li class="is-active"><a href>Solution Methods</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Solution Methods</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/infiniteopt/DisjunctiveProgramming.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/infiniteopt/DisjunctiveProgramming.jl/blob/master/docs/src/guide/methods.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="methods_guide"><a class="docs-heading-anchor" href="#methods_guide">Solution Methods</a><a id="methods_guide-1"></a><a class="docs-heading-anchor-permalink" href="#methods_guide" title="Permalink"></a></h1><p>A guide for the reformulation methods. See the respective <a href="../../manual/methods/#methods_manual">technical manual</a> for more details.</p><h2 id="Overview"><a class="docs-heading-anchor" href="#Overview">Overview</a><a id="Overview-1"></a><a class="docs-heading-anchor-permalink" href="#Overview" title="Permalink"></a></h2><p><code>optimize!</code> replaces disjunctions and logical constraints with constraints on binary variables before solving. The <code>gdp_method</code> keyword selects how. Methods agree on integer solutions but differ in relaxation strength and size.</p><p>This model is reused for every method below:</p><pre><code class="language-julia-repl hljs">julia&gt; model = GDPModel(HiGHS.Optimizer);
+
+julia&gt; set_silent(model)
+
+julia&gt; @variable(model, 0 &lt;= production &lt;= 20);
+
+julia&gt; @variable(model, 0 &lt;= cost &lt;= 100);
+
+julia&gt; @variable(model, Y[1:2], Logical);
+
+julia&gt; @constraint(model, production &lt;= 12, Disjunct(Y[1]));
+
+julia&gt; @constraint(model, cost &gt;= 5 + 2 * production, Disjunct(Y[1]));
+
+julia&gt; @constraint(model, production &lt;= 20, Disjunct(Y[2]));
+
+julia&gt; @constraint(model, cost &gt;= 12 + production, Disjunct(Y[2]));
+
+julia&gt; @disjunction(model, Y);
+
+julia&gt; @constraint(model, production &gt;= 10);
+
+julia&gt; @objective(model, Min, cost);
+
+julia&gt; optimize!(model, gdp_method = BigM())
+
+julia&gt; objective_value(model)
+22.0</code></pre><table><tr><th style="text-align: right">Method</th><th style="text-align: right">Needs a subsolver</th><th style="text-align: right">Relaxation</th><th style="text-align: right">Size</th></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.BigM"><code>BigM</code></a></td><td style="text-align: right">no</td><td style="text-align: right">weakest</td><td style="text-align: right">smallest</td></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.MBM"><code>MBM</code></a></td><td style="text-align: right">yes</td><td style="text-align: right">tighter than <code>BigM</code></td><td style="text-align: right">same as <code>BigM</code></td></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.PSplit"><code>PSplit</code></a></td><td style="text-align: right">no</td><td style="text-align: right">between <code>BigM</code> and <code>Hull</code></td><td style="text-align: right">tunable</td></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.Hull"><code>Hull</code></a></td><td style="text-align: right">no</td><td style="text-align: right">tightest algebraic</td><td style="text-align: right">largest</td></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.CuttingPlanes"><code>CuttingPlanes</code></a></td><td style="text-align: right">yes</td><td style="text-align: right">strengthens a base method</td><td style="text-align: right">grows per iteration</td></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.Indicator"><code>Indicator</code></a></td><td style="text-align: right">no (solver must support indicators)</td><td style="text-align: right">solver-dependent</td><td style="text-align: right">smallest</td></tr><tr><td style="text-align: right"><a href="../../manual/methods/#DisjunctiveProgramming.Direct"><code>Direct</code></a></td><td style="text-align: right">no (solver must support <code>DisjunctionSet</code>)</td><td style="text-align: right">solver-dependent</td><td style="text-align: right">unchanged</td></tr></table><p>All methods also apply to <a href="../infinite/#infinite_guide">infinite models</a>.</p><div class="admonition is-success" id="Tip-d83364680fb6ba4b"><header class="admonition-header">Tip<a class="admonition-anchor" href="#Tip-d83364680fb6ba4b" title="Permalink"></a></header><div class="admonition-body"><p>Use <code>BigM</code> while building a model. Switch to <code>Hull</code> or <code>MBM</code> once it is correct.</p></div></div><h2 id="Big-M"><a class="docs-heading-anchor" href="#Big-M">Big-M</a><a id="Big-M-1"></a><a class="docs-heading-anchor-permalink" href="#Big-M" title="Permalink"></a></h2><p><span>$r(x) \leq 0$</span> becomes <span>$r(x) \leq M(1 - y)$</span>. Arguments are the value of <span>$M$</span> (default <code>1e9</code>) and whether to tighten it from variable bounds (default <code>true</code>):</p><pre><code class="language-julia-repl hljs">julia&gt; optimize!(model, gdp_method = BigM(1e4))
+
+julia&gt; optimize!(model, gdp_method = BigM(1e4, false))
+
+julia&gt; objective_value(model)
+22.0</code></pre><div class="admonition is-warning" id="Warning-201ccb467b914fc9"><header class="admonition-header">Warning<a class="admonition-anchor" href="#Warning-201ccb467b914fc9" title="Permalink"></a></header><div class="admonition-body"><p>Too small an <span>$M$</span> cuts off valid solutions. Bound every variable in a disjunct constraint so tightening works.</p></div></div><p><a href="../constraints/#constraints_guide">Conic disjunct constraints</a> are shifted along an interior direction of the cone.</p><h2 id="Multiple-Big-M"><a class="docs-heading-anchor" href="#Multiple-Big-M">Multiple Big-M</a><a id="Multiple-Big-M-1"></a><a class="docs-heading-anchor-permalink" href="#Multiple-Big-M" title="Permalink"></a></h2><p>Computes one <span>$M$</span> per constraint-disjunct pair by maximizing the constraint over each other disjunct. Requires an optimizer for those subproblems. The second argument is the fallback <span>$M$</span>:</p><pre><code class="language-julia-repl hljs">julia&gt; optimize!(model, gdp_method = MBM(HiGHS.Optimizer))
+
+julia&gt; optimize!(model, gdp_method = MBM(HiGHS.Optimizer, 1e6))
+
+julia&gt; objective_value(model)
+22.0</code></pre><p>The <code>sampler</code> keyword only affects infinite models. See <a href="../infinite/#infinite_mbm">MBM on Infinite Models</a>.</p><h2 id="Convex-Hull"><a class="docs-heading-anchor" href="#Convex-Hull">Convex Hull</a><a id="Convex-Hull-1"></a><a class="docs-heading-anchor-permalink" href="#Convex-Hull" title="Permalink"></a></h2><p>Disaggregates each variable into one copy per disjunct. For convex disjuncts the relaxation is the convex hull of the disjunction:</p><pre><code class="language-julia-repl hljs">julia&gt; optimize!(model, gdp_method = BigM());
+
+julia&gt; num_variables(model)
+4
+
+julia&gt; optimize!(model, gdp_method = Hull());
+
+julia&gt; num_variables(model)
+8</code></pre><p>Nonlinear constraints use the ε-perspective function of <a href="https://link.springer.com/article/10.1007/s10589-020-00176-0">Furman et al. (2020)</a>. The argument is ε (default <code>1e-6</code>):</p><pre><code class="language-julia-repl hljs">julia&gt; optimize!(model, gdp_method = Hull(1e-8))
+
+julia&gt; objective_value(model)
+22.0</code></pre><p>Conic constraints get an exact hull. Quadratic constraints can use an exact hull (<a href="https://arxiv.org/abs/2508.16093">Gusev &amp; Bernal Neira, 2025</a>) through the <code>quadratic</code> keyword:</p><table><tr><th style="text-align: right"><code>quadratic</code></th><th style="text-align: right">Reformulation</th></tr><tr><td style="text-align: right"><code>:epsilon</code></td><td style="text-align: right">ε-perspective (default)</td></tr><tr><td style="text-align: right"><code>:exact</code></td><td style="text-align: right"><code>:cehr</code> for convex constraints, <code>:gehr</code> otherwise</td></tr><tr><td style="text-align: right"><code>:gehr</code></td><td style="text-align: right">General Exact Hull Reformulation</td></tr><tr><td style="text-align: right"><code>:cehr</code></td><td style="text-align: right">Conic Exact Hull Reformulation (convex only)</td></tr><tr><td style="text-align: right"><code>:cehr_conic</code></td><td style="text-align: right">CEHR written as a rotated second-order cone</td></tr></table><pre><code class="language-julia-repl hljs">julia&gt; model = GDPModel();
+
+julia&gt; @variable(model, -5 &lt;= x[1:2] &lt;= 5);
+
+julia&gt; @variable(model, Y[1:2], Logical);
+
+julia&gt; @constraint(model, x[1]^2 + x[2]^2 &lt;= 4, Disjunct(Y[1]));
+
+julia&gt; @constraint(model, (x[1] - 3)^2 + x[2]^2 &lt;= 1, Disjunct(Y[2]));
+
+julia&gt; @disjunction(model, Y);
+
+julia&gt; reformulate_model(model, Hull(quadratic = :exact))
+
+julia&gt; num_variables(model)
+10</code></pre><h2 id="P-Split"><a class="docs-heading-anchor" href="#P-Split">P-Split</a><a id="P-Split-1"></a><a class="docs-heading-anchor-permalink" href="#P-Split" title="Permalink"></a></h2><p>Disaggregates groups of variables instead of every variable (<a href="https://arxiv.org/abs/2202.05198">Kronqvist et al., 2022</a>). One group matches big-M, and one group per variable gives the hull for affine constraints over a bounded box. Pass a partition:</p><pre><code class="language-julia-repl hljs">julia&gt; partition = [[model[:production]], [model[:cost]]];
+
+julia&gt; optimize!(model, gdp_method = PSplit(partition))
+
+julia&gt; objective_value(model)
+21.999999999999915</code></pre><p>or a number of groups and the model to split automatically:</p><pre><code class="language-julia-repl hljs">julia&gt; auto = GDPModel(HiGHS.Optimizer);
+
+julia&gt; set_silent(auto)
+
+julia&gt; @variable(auto, 0 &lt;= p &lt;= 20);
+
+julia&gt; @variable(auto, 0 &lt;= c &lt;= 100);
+
+julia&gt; @variable(auto, S[1:2], Logical);
+
+julia&gt; @constraint(auto, p &lt;= 12, Disjunct(S[1]));
+
+julia&gt; @constraint(auto, c &gt;= 5 + 2 * p, Disjunct(S[1]));
+
+julia&gt; @constraint(auto, p &lt;= 20, Disjunct(S[2]));
+
+julia&gt; @constraint(auto, c &gt;= 12 + p, Disjunct(S[2]));
+
+julia&gt; @disjunction(auto, S);
+
+julia&gt; @constraint(auto, p &gt;= 10);
+
+julia&gt; @objective(auto, Min, c);
+
+julia&gt; optimize!(auto, gdp_method = PSplit(2, auto))
+
+julia&gt; objective_value(auto)
+22.0</code></pre><div class="admonition is-warning" id="Warning-33cda18a6b350ccb"><header class="admonition-header">Warning<a class="admonition-anchor" href="#Warning-33cda18a6b350ccb" title="Permalink"></a></header><div class="admonition-body"><p><code>PSplit(n, model)</code> partitions every variable currently in the model. Build it before any reformulation adds auxiliary variables.</p></div></div><div class="admonition is-info" id="Note-5bf5e0ad63d9c34"><header class="admonition-header">Note<a class="admonition-anchor" href="#Note-5bf5e0ad63d9c34" title="Permalink"></a></header><div class="admonition-body"><p>Constraints must be additively separable across the partition.</p></div></div><h2 id="Cutting-Planes"><a class="docs-heading-anchor" href="#Cutting-Planes">Cutting Planes</a><a id="Cutting-Planes-1"></a><a class="docs-heading-anchor-permalink" href="#Cutting-Planes" title="Permalink"></a></h2><p>Adds cuts from separation problems against the hull relaxation, then applies a final reformulation (<a href="https://doi.org/10.1287/ijoc.2015.0669">Trespalacios &amp; Grossmann, 2016</a>). Requires an optimizer for the separation problems:</p><pre><code class="language-julia-repl hljs">julia&gt; optimize!(model, gdp_method = CuttingPlanes(HiGHS.Optimizer))
+
+julia&gt; method = CuttingPlanes(HiGHS.Optimizer; max_iter = 10,
+                              seperation_tolerance = 1e-8,
+                              final_reform_method = BigM(), M_value = 1e5);
+
+julia&gt; optimize!(model, gdp_method = method)</code></pre><table><tr><th style="text-align: right">Keyword</th><th style="text-align: right">Default</th><th style="text-align: right">Meaning</th></tr><tr><td style="text-align: right"><code>max_iter</code></td><td style="text-align: right"><code>3</code></td><td style="text-align: right">separation rounds</td></tr><tr><td style="text-align: right"><code>seperation_tolerance</code></td><td style="text-align: right"><code>1e-6</code></td><td style="text-align: right">minimum violation to add a cut</td></tr><tr><td style="text-align: right"><code>final_reform_method</code></td><td style="text-align: right"><code>BigM()</code></td><td style="text-align: right">reformulation applied after the cuts</td></tr><tr><td style="text-align: right"><code>M_value</code></td><td style="text-align: right"><code>1e9</code></td><td style="text-align: right">big-M of the relaxed model being cut</td></tr></table><h2 id="Indicator-Constraints"><a class="docs-heading-anchor" href="#Indicator-Constraints">Indicator Constraints</a><a id="Indicator-Constraints-1"></a><a class="docs-heading-anchor-permalink" href="#Indicator-Constraints" title="Permalink"></a></h2><p>Passes each disjunct constraint to the solver as an indicator constraint:</p><pre><code class="language-julia-repl hljs">julia&gt; optimize!(model, gdp_method = Indicator())
+
+julia&gt; objective_value(model)
+22.0</code></pre><div class="admonition is-warning" id="Warning-cd29fcbe0f65af65"><header class="admonition-header">Warning<a class="admonition-anchor" href="#Warning-cd29fcbe0f65af65" title="Permalink"></a></header><div class="admonition-body"><p>Only for solvers that support indicator constraints.</p></div></div><h2 id="Direct-Lowering"><a class="docs-heading-anchor" href="#Direct-Lowering">Direct Lowering</a><a id="Direct-Lowering-1"></a><a class="docs-heading-anchor-permalink" href="#Direct-Lowering" title="Permalink"></a></h2><p><a href="../../manual/methods/#DisjunctiveProgramming.Direct"><code>Direct</code></a> does not reformulate. Each disjunction becomes one vector constraint in a <a href="../../manual/methods/#DisjunctiveProgramming.DisjunctionSet"><code>DisjunctionSet</code></a> for a solver that handles disjunctions itself, such as <a href="https://github.com/infiniteopt/DisjunctiveAlgorithms.jl">DisjunctiveAlgorithms.jl</a>:</p><pre><code class="language-julia-repl hljs">julia&gt; using DisjunctiveAlgorithms, Ipopt
+
+julia&gt; solver_model = GDPModel(() -&gt; DisjunctiveAlgorithms.Optimizer(
+           Ipopt.Optimizer, HiGHS.Optimizer));
+
+julia&gt; optimize!(solver_model, gdp_method = Direct())</code></pre><p>Without an optimizer, the lowered constraint stays in the model:</p><pre><code class="language-julia-repl hljs">julia&gt; direct = GDPModel();
+
+julia&gt; @variable(direct, 0 &lt;= production &lt;= 20);
+
+julia&gt; @variable(direct, 0 &lt;= cost &lt;= 100);
+
+julia&gt; @variable(direct, Y[1:2], Logical);
+
+julia&gt; @constraint(direct, production &lt;= 12, Disjunct(Y[1]));
+
+julia&gt; @constraint(direct, cost &gt;= 5 + 2 * production, Disjunct(Y[1]));
+
+julia&gt; @constraint(direct, production &lt;= 20, Disjunct(Y[2]));
+
+julia&gt; @constraint(direct, cost &gt;= 12 + production, Disjunct(Y[2]));
+
+julia&gt; @disjunction(direct, Y);
+
+julia&gt; @objective(direct, Min, cost);
+
+julia&gt; reformulate_model(direct, Direct())
+
+julia&gt; con = constraint_object(
+           all_constraints(direct, Vector{AffExpr}, DisjunctionSet)[1]);
+
+julia&gt; con.func
+7-element Vector{AffExpr}:
+ 1
+ Y[1]
+ Y[2]
+ production
+ -2 production + cost
+ production
+ -production + cost</code></pre><p>The function stacks the activation (<code>1</code> at the top level, the parent indicator when nested), one indicator per disjunct, then each disjunct&#39;s rows:</p><pre><code class="language-julia-repl hljs">julia&gt; num_disjuncts(con.set)
+2
+
+julia&gt; activation_index(con.set), indicator_indices(con.set)
+(1, 2:3)
+
+julia&gt; row_indices(con.set, 1), row_indices(con.set, 2)
+(4:5, 6:7)</code></pre><div class="admonition is-info" id="Note-af630f9a895dd00f"><header class="admonition-header">Note<a class="admonition-anchor" href="#Note-af630f9a895dd00f" title="Permalink"></a></header><div class="admonition-body"><p><code>Direct</code> requires <code>exactly1 = true</code> on every disjunction.</p></div></div><h2 id="Reformulating-Without-Solving"><a class="docs-heading-anchor" href="#Reformulating-Without-Solving">Reformulating Without Solving</a><a id="Reformulating-Without-Solving-1"></a><a class="docs-heading-anchor-permalink" href="#Reformulating-Without-Solving" title="Permalink"></a></h2><p><a href="../../manual/methods/#DisjunctiveProgramming.reformulate_model"><code>reformulate_model</code></a> applies a method without solving. The result is an ordinary JuMP model, so <code>print</code> and <code>write_to_file</code> work on it.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../constraints/">« Disjunctions</a><a class="docs-footer-nextpage" href="../infinite/">Infinite GDP Models »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 16 December 2026 23:17">Wednesday 16 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
