@@ -57,16 +57,10 @@ annealing [@macielxavier2024qubo].
 
 # Problem Class
 
-`DisjunctiveProgramming.jl` targets optimization problems that contain
-continuous and discrete decisions. It represents discrete decisions as
-disjuncts, which contain constraints that hold when their logical indicators are
-True. Such problems are known as Generalized Disjunctive Programs in the process
-systems engineering literature [@grossmann2013systematic;
-@trespalacios2014review].
-
-
-GDP is used to model alternative sets of constraints, which can be linked
-through logical propositions. The components are as follows:
+`DisjunctiveProgramming.jl` targets Generalized Disjunctive Programs, which
+model alternative sets of constraints that can be linked through logical
+propositions [@grossmann2013systematic; @trespalacios2014review]. The components
+are as follows:
 
 - **Global constraints** ($g(x) \leq 0$): constraints that must always hold,
   regardless of which disjuncts are selected.
@@ -162,14 +156,6 @@ several of the mentioned formulations. This is tedious and error-prone when done
 manually, especially when logic becomes more complex (nesting or layered,
 different logical propositions, etc.).
 
-For optimization models that require discrete logic, it is often more
-interpretable to formulate the problem with True/False logic through
-disjunctions than as a MIP in the traditional Big-M [@raman1994modelling] or
-Hull [@balas1985disjunctive] form. This is especially true when problems have
-multiple layers of logic or nested logic. GDP provides an abstraction layer that
-enables users without knowledge of reformulation techniques to pose problems and
-recover interpretable solutions [@grossmann2013systematic].
-
 # State of the field
 
 Several tools address the challenge in the Statement of need. They automate the
@@ -180,8 +166,7 @@ without the need to work out the rigorous MIP form.
 similar to how `DisjunctiveProgramming.jl` extends JuMP. It offers a comparable
 set of reformulations (Big-M, Multiple Big-M, Hull, and cutting planes
 [@trespalacios2016cutting]) and is widely used in GDP research. It also supports
-direct solving of GDPs through GDPopt. `DisjunctiveProgramming.jl` shares its
-main reformulations with `Pyomo.GDP`.
+direct solving of GDPs through GDPopt.
 
 GAMS is a commercial modeling system that supports GDP through LogMIP 2.0, which
 is part of its Extended Mathematical Programming (EMP) framework [@gams2026emp].
