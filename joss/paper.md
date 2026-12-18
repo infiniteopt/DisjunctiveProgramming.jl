@@ -115,10 +115,10 @@ for a disjunct constraint $h_{ki}(x) \leq 0$.
 
 | Method | Main rows | Added terms |
 |:----------------|:-----------------------------|:-------------------------|
-| Big-M [@raman1994modelling] | $h_{ki}(x) \leq M_{ki} (1 - y_{ki})$ | $M_{ki}$: constant that relaxes the row when $y_{ki} = 0$ |
-| Multiple Big-M [@trespalacios2015mbm] | $h_{ki}(x) \leq \sum_{j \in D_k, j \neq i} M_{kij} \, y_{kj}$ | $M_{kij}$: constant that relaxes the row when $y_{kj} = 1$ |
-| Hull [@balas1985disjunctive] | $y_{ki} \, h_{ki}(v_{ki} / y_{ki}) \leq 0$, $\; x = \sum_{i \in D_k} v_{ki}$ | $v_{ki}$: copy of $x$ for disjunct $i$ |
-| P-Split [@kronqvist2022psplit] | $h_{kis}(x) \leq \sum_{j \in D_k} \alpha_{kis}^{j}$, $\; \sum_{s=1}^{P} \alpha_{kis}^{i} \leq 0$ | $\alpha_{kis}^{j}$: bound on part $s$ of $h_{ki} = \sum_{s=1}^{P} h_{kis}$ when $y_{kj} = 1$ |
+| Big-M | $h_{ki}(x) \leq M_{ki} (1 - y_{ki})$ | $M_{ki}$: constant that relaxes the row when $y_{ki} = 0$ |
+| Multiple Big-M | $h_{ki}(x) \leq \sum_{j \in D_k, j \neq i} M_{kij} \, y_{kj}$ | $M_{kij}$: constant that relaxes the row when $y_{kj} = 1$ |
+| Hull | $y_{ki} \, h_{ki}(v_{ki} / y_{ki}) \leq 0$, $\; x = \sum_{i \in D_k} v_{ki}$ | $v_{ki}$: copy of $x$ for disjunct $i$ |
+| P-Split | $h_{kis}(x) \leq \sum_{j \in D_k} \alpha_{kis}^{j}$, $\; \sum_{s=1}^{P} \alpha_{kis}^{i} \leq 0$ | $\alpha_{kis}^{j}$: bound on part $s$ of $h_{ki} = \sum_{s=1}^{P} h_{kis}$ when $y_{kj} = 1$ |
 | Indicator | $y_{ki} = 1 \Rightarrow h_{ki}(x) \leq 0$ | None, but requires solver support. |
 
 : Main rows produced by different reformulations, where exactly one disjunct is
@@ -139,10 +139,10 @@ Unless a solver explicitly supports discrete logic, it requires problems in MIP
 form to model discrete choices. Different MIPs can be produced from the same
 model, and two key properties matter: how tightly the relaxation can approximate
 the original problem, and how large it is (number of variables and constraints).
-These two properties often conflict, examples being Big-M and Hull, where Big-M
-introduces a minimal number of constraints and variables, but is considered a
-weak relaxation, while Hull has a tighter relaxation but a larger model
-[@trespalacios2014review; @kronqvist2025fifty].
+These two properties often conflict, examples being Big-M and Hull
+[@balas1985disjunctive], where Big-M introduces a minimal number of constraints
+and variables, but is considered a weak relaxation, while Hull has a tighter
+relaxation but a larger model [@trespalacios2014review; @kronqvist2025fifty].
 
 In the modern literature, techniques such as Multiple Big-M
 [@trespalacios2015mbm] and P-Split [@kronqvist2022psplit], which are variations
@@ -285,10 +285,8 @@ relaxations of two of these methods.
 
 ![The three-disk example. (a) The GDP minimizes the squared distance to the
 star; the optimum lies on the second disk. (b) and (c) Continuous relaxations of
-the Multiple Big-M and cutting planes reformulations, with each relaxation's
-minimizer (open circle) and lower bound. The cutting planes relaxation adds
-three cuts to a Big-M relaxation with
-$M = 100$.\label{fig:disks}](figures/disks_mbm_cp.png){ width=100% }
+the Multiple Big-M and cutting planes reformulations.
+\label{fig:disks}](figures/disks_mbm_cp.png){ width=100% }
 
 
 # AI usage disclosure
